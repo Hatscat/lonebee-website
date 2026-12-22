@@ -1,10 +1,11 @@
 # Lone Bee website
 
 `lonebee.games` is the personal site of Lone Bee, a one-person game studio: a landing page and games
-hub for players and followers, and later a portfolio. It is a static site on GitHub Pages under the
-custom domain `lonebee.games`. Each game lives on its own subdomain (`limpidchess.lonebee.games`,
-`drawmycode.lonebee.games`) and in its own repository. English only, US spelling. No backend, no
-cookies; Umami counts page views, without cookies, on the production host only.
+hub for players and followers, a page of playable prototypes, and later a portfolio. It is a static
+site on GitHub Pages under the custom domain `lonebee.games`. Each game lives on its own subdomain
+(`limpidchess.lonebee.games`, `drawmycode.lonebee.games`) and in its own repository. English only, US
+spelling. No backend, no cookies; Umami counts page views, without cookies, on the production host
+only.
 
 - Implementation plan, decisions and launch steps: `docs/PLAN.md`. Tick its boxes as steps land.
 - Design system: `design/README.md` is the brand book, `design/tokens.json` holds every token,
@@ -35,6 +36,7 @@ files; it prints the images to upload, and `--records <file>` then writes the ar
 ```
 site/            Deployed as is to GitHub Pages. No build step.
   index.html, 404.html
+  prototypes/      index.html, served at /prototypes/: the games in the making with a playable demo.
   css/tokens.css   Generated from design/tokens.json.
   css/site.css     Every style of the site, written with tokens only.
   js/hero.js       Pins the hero art to whole device pixels, animates it, replays it on a click. The page works without it.
@@ -119,8 +121,8 @@ docs/PLAN.md     The plan.
 
 - English, US spelling. Short, plain sentences in the first person ("I make…"); no hype words.
   Sentence case for headings, buttons and links.
-- Game names exactly: "Limpid Chess", "Draw my code", "Draw my code Junior", "Truth Table Game".
-  Lead Limpid Chess with "smooth", as its own site does.
+- Game names exactly: "Limpid Chess", "Draw my code", "Draw my code Junior", "Truth Table Game",
+  "Trilemma". Lead Limpid Chess with "smooth", as its own site does.
 - Every claim must stay true for every game, including future ones: no blanket "no ads", "free" or
   "first on itch.io". "No cookies" in the footer stays only as long as no cookie is set.
 - No emoji. A symbol that says it better than a word is a pixel glyph from `art/pieces/glyphs.js`
@@ -147,6 +149,16 @@ docs/PLAN.md     The plan.
    game's site), a one-line pitch, the platforms, then the actions: play first, then the stores.
    In the works: the name, the pitch, the platforms; no links, no status, no dates.
 3. The game in `GAMES` (or `NEXT`) in `tests/content.spec.js`, then `npm run check`.
+
+A prototype (a game still in the making, with a demo to play): step 1 as for a released game (its
+link preview, in `site/img/games/`), then its card in `site/prototypes/index.html`, copied from an
+existing one (`<h2>` titles there), then the game in `PROTOTYPES` in `tests/content.spec.js`. Name
+it in that page's two descriptions if it helps. Once the game is released, its card moves to the
+home page.
+
+A new page: the same head, header (navigation included) and footer as the others, its URL in
+`site/sitemap.xml`, and its path in `PAGES` (`tests/helpers.js`), in `INDEXED`
+(`tests/meta.spec.js`) and in the specs that loop over paths.
 
 A new game site on a subdomain: set the custom domain in that repository's Pages settings, then add
 a DNS-only `CNAME <slug> → hatscat.github.io` in Cloudflare. A game whose source must stay private

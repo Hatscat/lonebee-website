@@ -13,7 +13,7 @@ const SIZES = [
 ];
 
 for (const size of SIZES) {
-  for (const [page, path] of [["home", "/"], ["404", "/no/such/page"]]) {
+  for (const [page, path] of [["home", "/"], ["prototypes", "/prototypes/"], ["404", "/no/such/page"]]) {
     test(`${page} at ${size.name}`, async ({ browser }) => {
       const context = await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.scale });
       const tab = await context.newPage();

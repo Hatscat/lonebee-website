@@ -20,7 +20,7 @@ color, and on any raw length outside a media query.
 - Sentence case for every heading, button and link: "Play today's puzzle", never "Play Today's
   Puzzle". Uppercase only inside pixel art (the wordmark, captions in images).
 - Name each game exactly: **Limpid Chess**, **Draw my code**, **Draw my code Junior**, **Truth
-  Table Game**. Lead Limpid Chess with the word "smooth", as its own site does.
+  Table Game**, **Trilemma**. Lead Limpid Chess with the word "smooth", as its own site does.
 - Every claim must hold for every game, the future ones included: no blanket "free" or "no ads".
 - Buttons say what happens: "Play in the browser", "Get it on Google Play", "Follow on itch.io".
 - Separate facts with a middle dot: "© Lone Bee · No cookies · Crafted with ♥ in the Pyrenees"
@@ -130,8 +130,8 @@ Atkinson Hyperlegible was drawn by the Braille Institute for low-vision readers:
   `space-6`, `space-8` and `space-24` between sections (`space-16` on phones).
 - One column of content, left aligned, at most `content-max` (1200px) wide, with a `gutter` of
   24px each side (`gutter-narrow`, 16px, under 600px).
-- Breakpoints: 480px (card titles grow), 600px (gutter), 720px (hero title), 900px (two columns
-  of cards), 1100px (the hero copy moves onto the art).
+- Breakpoints: 480px (navigation, card titles grow), 600px (gutter, whole logo in the header), 720px
+  (hero title), 900px (two columns of cards), 1100px (the hero copy moves onto the art).
 - The hero art spans the full width. Under 1100px the copy follows it on `bg`; from 1100px the copy
   sits on the art's calm left sky, which the art keeps dark by rule (see Pixel art).
 - The art is pinned to the bottom right of its box: a box of another shape crops its left (on
@@ -168,11 +168,15 @@ Atkinson Hyperlegible was drawn by the Braille Institute for low-vision readers:
   `focus-offset-button` (8px) around buttons, past their frame and drop.
 - **Game card**: the game's own art in a 40:21 well, the title in `display-l` (a link to the game's
   site), one line of pitch in `text-muted`, platform tags, then its actions: at most one primary.
+- **Prototype card**: a game in the making with a demo to play, on the Prototypes page: the game card
+  as it is, since it can be played.
 - **Card in the works**: the same card with a dotted frame and no actions.
 - **Section title**: `display-l` with `shadow-title-small`, after a small pixel icon: a full comb
-  cell for what is out, a half-filled one for what is in the works, a twinkle for Follow.
-- **Header**: the logo (a link home) and the navigation. On the home page its bar is `sky-top`, the
-  night of the hero art's top rows, so the sky runs on behind the logo.
+  cell for what is out, a half-filled one for what is in the works (prototypes included), a twinkle
+  for Follow. It also opens a page without a hero, as its `<h1>`.
+- **Header**: the logo (a link home; the mark alone under 600px) and the navigation. On the home
+  page its bar is `sky-top`, the night of the hero art's top rows, so the sky runs on behind the
+  logo.
 - **Footer**: `sunken`, `small` text in `text-muted`, the small logo.
 - **Skip link**: the first focusable element of every page, hidden until focused, styled as a
   primary button.

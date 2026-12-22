@@ -5,7 +5,9 @@ actions. A card in the works trades its frame for dotted pixels and has no actio
 
 ## When to use it
 
-- **Released** (`.card`): every game players can play, in the Games section.
+- **Released** (`.card`): every released game, in the Games section.
+- **Prototype** (`.card` too): a game in the making with a demo to play, on the Prototypes page. Its
+  title is an `<h2>` there, under the page's `<h1>`.
 - **In the works** (`.card.card-next`): announced games, in the In the works section. No dates, no
   actions, no promise the game can't keep.
 
@@ -33,7 +35,7 @@ Cards sit in `<ul class="cards">`: one column, two from 900px wide.
 
 ## Content
 
-- **Image (released games)**: the game's own art, never a studio redraw: its link preview
+- **Image (released games and prototypes)**: the game's own art, never a studio redraw: its link preview
   (1200×630) or its store graphic cropped to 40:21, as WebP. Its alt text describes what the image
   shows, without repeating the game's name, which the title gives next.
 - **Image (in the works)**: a 160×84 pixel art tile drawn by the studio, decorative (`alt=""`);

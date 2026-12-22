@@ -9,7 +9,7 @@ test.describe("no horizontal scroll", () => {
   test.skip(({ isMobile }) => isMobile, "covered by the desktop projects");
 
   for (const width of WIDTHS) {
-    for (const path of ["/", "/no/such/page"]) {
+    for (const path of ["/", "/prototypes/", "/no/such/page"]) {
       test(`${path} at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
@@ -30,6 +30,21 @@ test.describe("no horizontal scroll", () => {
       });
     }
   }
+});
+
+test("the header keeps the logo and the navigation on one line, from 320px", async ({ page, isMobile }) => {
+  test.skip(isMobile, "covered by the desktop projects");
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const wrapped = [];
+  // The widths around each change of the header: roomier links at 480px, the whole logo at 600px.
+  for (const width of [320, 479, 480, 599, 600]) {
+    await page.setViewportSize({ width, height: 900 });
+    const [logo, nav] = await Promise.all([page.locator(".brand").boundingBox(), page.locator(".site-nav").boundingBox()]);
+    if (!logo || !nav) throw new Error("no boxes");
+    if (nav.y >= logo.y + logo.height || nav.height > logo.height) wrapped.push(`${width}px`);
+  }
+  expect(wrapped).toEqual([]);
 });
 
 /**

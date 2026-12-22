@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cloud.umami.is; connect-src https://gateway.umami.is; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+    <title>Prototypes · Lone Bee</title>
+    <meta name="description" content="Playable demos of the games Lone Bee is still making. Try Trilemma, a logic game where the rules contradict each other.">
+    <link rel="canonical" href="https://lonebee.games/prototypes/">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#1a1211">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="preload" href="/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/site.css">
+    <script type="module" src="/js/analytics.js"></script>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Lone Bee">
+    <meta property="og:title" content="Prototypes · Lone Bee">
+    <meta property="og:description" content="Playable demos of the games Lone Bee is still making. Try Trilemma, a logic game where the rules contradict each other.">
+    <meta property="og:url" content="https://lonebee.games/prototypes/">
+    <meta property="og:image" content="https://lonebee.games/img/og.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Pixel art: a honeybee hovers over a mountain meadow at sunset, beside the words Lone Bee, indie games, crafted with love">
+    <meta name="twitter:card" content="summary_large_image">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-bar">
+        <a class="brand" href="/">
+          <picture>
+            <source media="(max-width: 599px)" srcset="/img/mark.svg" width="64" height="64">
+            <img src="/img/logo.svg" width="258" height="64" alt="Lone Bee, home">
+          </picture>
+        </a>
+        <nav class="site-nav" aria-label="Site">
+          <ul>
+            <li><a href="/#games">Games</a></li>
+            <li><a href="/prototypes/" aria-current="page">Prototypes</a></li>
+            <li><a href="/#follow">Follow</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="section" aria-labelledby="prototypes-title">
+        <div class="wrap">
+          <h1 id="prototypes-title" class="section-title"><img src="/img/ui/comb-half.svg" width="20" height="22" alt="">Prototypes</h1>
+          <p class="section-lead">Games I'm still making, each with a demo you can play now. Expect rough edges.</p>
+          <ul class="cards">
+            <li>
+              <article class="card" aria-labelledby="trilemma">
+                <img class="card-image" src="/img/games/trilemma.webp" width="1200" height="630" alt="A purple star, a green circle and a red square, each with a face, on a 3×3 board, beside two rule cards">
+                <div class="card-body">
+                  <h2 class="card-title" id="trilemma"><a href="https://trilemma.lonebee.games/">Trilemma</a></h2>
+                  <p class="card-text">A logic game, solo or online with friends: find the largest group of rules that can all be true at once.</p>
+                  <ul class="tags">
+                    <li>Web</li>
+                  </ul>
+                  <ul class="actions">
+                    <li><a class="button button-primary" href="https://trilemma.lonebee.games/">Play in the browser</a></li>
+                  </ul>
+                </div>
+              </article>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-bar">
+        <img src="/img/logo-small.svg" width="125" height="32" alt="">
+        <p>© Lone Bee · No cookies · Crafted with <img class="glyph" src="/img/ui/heart.svg" width="14" height="12" alt="love"> <span class="nowrap">in the Pyrenees <img class="glyph" src="/img/ui/flag-fr.svg" width="18" height="12" alt="France"> <img class="glyph" src="/img/ui/mountain.svg" width="18" height="12" alt=""></span></p>
+      </div>
+    </footer>
+  </body>
+</html>

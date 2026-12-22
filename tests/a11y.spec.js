@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
-for (const path of ["/", "/no/such/page"]) {
+for (const path of ["/", "/prototypes/", "/no/such/page"]) {
   test(`${path}: axe finds no violation`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
@@ -184,7 +184,7 @@ for (const width of [375, 1440]) {
 test("every link and button can be tapped: tap-min tall or more", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 320, height: 800 } });
   const page = await context.newPage();
-  for (const path of ["/", "/no/such/page"]) {
+  for (const path of ["/", "/prototypes/", "/no/such/page"]) {
     await page.goto(path);
     const small = await page.evaluate(() => {
       const min = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tap-min"));
