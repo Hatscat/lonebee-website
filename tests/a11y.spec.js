@@ -82,6 +82,21 @@ test.describe("keyboard", () => {
           { message: `${focus.name}: scrolled into view`, timeout: 10_000 },
         )
         .toBe(true);
+      // Let that scroll end before the next Tab: WebKit now and then drops a smooth scroll asked for
+      // while another one runs, and leaves the next control out of view.
+      await page.evaluate(
+        () =>
+          new Promise((done) => {
+            let [last, still] = [scrollY, 0];
+            const check = () => {
+              still = scrollY === last ? still + 1 : 0;
+              last = scrollY;
+              if (still < 10) requestAnimationFrame(check);
+              else done(null);
+            };
+            requestAnimationFrame(check);
+          }),
+      );
     }
     await expect(page.locator("[data-visited]"), "every control is reached once").toHaveCount(expected);
   });
