@@ -32,7 +32,8 @@ npx playwright install chromium firefox webkit   # once; add --with-deps on a fr
 ## Where things are
 
 ```
-site/      The website, deployed as is. Edit index.html for the content.
+site/      The website, deployed as is. Edit index.html for the content, prototypes/index.html for the
+           playable demos.
 design/    tokens.json (every color, font and size), the brand book, components/ (docs and previews),
            the palette, the brand kit (assets/).
 art/       The pixel art, drawn in code. Change a piece in art/pieces/, then npm run generate.
@@ -43,7 +44,8 @@ tests/     Playwright specs, and checks on files, CSS and art.
 ## Add a game
 
 See "Adding a game" in [CLAUDE.md](CLAUDE.md): a card image in `site/img/games/`, a card in
-`site/index.html`, a line in `tests/content.spec.js`, then `npm run check`.
+`site/index.html` (or `site/prototypes/index.html` for a playable demo), a line in
+`tests/content.spec.js`, then `npm run check`.
 
 ## Deploy
 

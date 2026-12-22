@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
-for (const path of ["/", "/no/such/page"]) {
+for (const path of ["/", "/prototypes/", "/no/such/page"]) {
   test(`${path}: axe finds no violation`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
@@ -82,6 +82,21 @@ test.describe("keyboard", () => {
           { message: `${focus.name}: scrolled into view`, timeout: 10_000 },
         )
         .toBe(true);
+      // Let that scroll end before the next Tab: WebKit now and then drops a smooth scroll asked for
+      // while another one runs, and leaves the next control out of view.
+      await page.evaluate(
+        () =>
+          new Promise((done) => {
+            let [last, still] = [scrollY, 0];
+            const check = () => {
+              still = scrollY === last ? still + 1 : 0;
+              last = scrollY;
+              if (still < 10) requestAnimationFrame(check);
+              else done(null);
+            };
+            requestAnimationFrame(check);
+          }),
+      );
     }
     await expect(page.locator("[data-visited]"), "every control is reached once").toHaveCount(expected);
   });
@@ -184,7 +199,7 @@ for (const width of [375, 1440]) {
 test("every link and button can be tapped: tap-min tall or more", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 320, height: 800 } });
   const page = await context.newPage();
-  for (const path of ["/", "/no/such/page"]) {
+  for (const path of ["/", "/prototypes/", "/no/such/page"]) {
     await page.goto(path);
     const small = await page.evaluate(() => {
       const min = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tap-min"));

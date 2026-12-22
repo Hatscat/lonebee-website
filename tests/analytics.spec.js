@@ -29,7 +29,7 @@ async function asProduction(page, baseURL = "") {
   return umami;
 }
 
-for (const path of ["/", "/no/such/page"]) {
+for (const path of ["/", "/prototypes/", "/no/such/page"]) {
   test(`${path} on lonebee.games loads Umami once, with the shared website and its guards`, async ({ page, baseURL }) => {
     const umami = await asProduction(page, baseURL);
     await page.goto(`${PRODUCTION}${path}`);

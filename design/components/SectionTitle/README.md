@@ -8,7 +8,7 @@ pixel icon that says what the section holds.
 | Icon | File | Section |
 | --- | --- | --- |
 | A full comb cell | `comb-full.svg` | What is out: Games |
-| A half-filled comb cell | `comb-half.svg` | What is in the works |
+| A half-filled comb cell | `comb-half.svg` | What is in the works, and the Prototypes page |
 | A twinkle | `twinkle.svg` | Where to follow along |
 
 The icons are 20 by 20 or 22 CSS pixels: their art at 2x (the twinkle at 4x), decorative (`alt=""`).
@@ -18,6 +18,8 @@ The icons are 20 by 20 or 22 CSS pixels: their art at 2x (the twinkle at 4x), de
 ```html
 <h2 id="games-title" class="section-title"><img src="/img/ui/comb-full.svg" width="20" height="22" alt="">Games</h2>
 ```
+
+On a page without a hero, the same title is the page's `<h1>`: "Prototypes".
 
 The section points at its title: `<section aria-labelledby="games-title">`. A lead may follow, in
 `.section-lead` (`lead`, `text-muted`).

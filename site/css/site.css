@@ -2,7 +2,8 @@
  * Lone Bee: every style of the site. Values come from tokens.css only (see design/README.md);
  * tests/css.node.spec.js fails on a raw color anywhere, or a raw length outside a media query.
  *
- * Breakpoints: 480px (card titles grow), 600px (wider gutter), 720px (hero title grows),
+ * Breakpoints: 480px (roomier navigation, card titles grow), 600px (wider gutter; the header shows
+ * the whole logo, in the pages' markup), 720px (hero title grows),
  * 900px (two columns of cards), 1100px (the hero copy moves onto the art).
  */
 
@@ -136,12 +137,21 @@ a:hover {
   background: var(--sky-top);
 }
 
+/* On the narrowest phones the mark and the three links just fit on one line; raised text spacing or
+   larger text sends the links to a line of their own. */
 .header-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  row-gap: var(--space-2);
   padding-block: var(--space-4);
+}
+
+@media (min-width: 480px) {
+  .header-bar {
+    gap: var(--space-4);
+  }
 }
 
 .brand {
@@ -153,18 +163,37 @@ a:hover {
   image-rendering: pixelated;
 }
 
+/* The links' side padding grows their tap target into the gutter: their text lines up with it. */
+.site-nav {
+  margin-inline: calc(-1 * var(--space-2));
+}
+
 .site-nav ul {
   display: flex;
-  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 
 .site-nav a {
   display: block;
   min-height: var(--tap-min);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2);
   color: var(--text);
   font: var(--type-label);
   text-decoration: none;
+}
+
+@media (min-width: 480px) {
+  .site-nav {
+    margin-inline: 0;
+  }
+
+  .site-nav ul {
+    gap: var(--space-2);
+  }
+
+  .site-nav a {
+    padding-inline: var(--space-3);
+  }
 }
 
 .site-nav a:hover,
@@ -416,6 +445,11 @@ a:hover {
   }
 }
 
+/* A page without a hero opens on its title, close under the header. */
+main > .section:first-child {
+  padding-top: var(--space-12);
+}
+
 /* The hero art ends in a band of dark meadow, which already parts it from the first section. */
 @media (min-width: 1100px) {
   .hero + .section {
@@ -448,6 +482,10 @@ a:hover {
   max-width: var(--measure);
   margin-top: var(--space-8);
   color: var(--text-muted);
+}
+
+.section-note + .actions {
+  margin-top: var(--space-6);
 }
 
 /* Cards: a surface in a notched frame. Games in the works get a dotted frame instead. */

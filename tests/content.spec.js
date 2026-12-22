@@ -20,6 +20,16 @@ const GAMES = [
   },
 ];
 
+/** The prototypes, as the cards of /prototypes/ must present them. */
+const PROTOTYPES = [
+  {
+    name: "Trilemma",
+    site: "https://trilemma.lonebee.games/",
+    platforms: ["Web"],
+    actions: [["Play in the browser", "https://trilemma.lonebee.games/"]],
+  },
+];
+
 /** The games in the works. */
 const NEXT = [
   { name: "Draw my code Junior", platforms: ["Mobile"] },
@@ -27,6 +37,25 @@ const NEXT = [
 ];
 
 const ITCH = "https://lone-bee.itch.io/";
+
+/**
+ * Checks a playable game's card: its name and link, pitch, image, platforms and actions.
+ * @param {import("@playwright/test").Locator} card
+ * @param {(typeof GAMES)[number]} game
+ * @param {number} level the heading level of the card's title
+ */
+async function expectCard(card, game, level) {
+  await expect(card).toHaveAccessibleName(game.name);
+  const title = card.getByRole("heading", { level });
+  await expect(title).toHaveText(game.name);
+  await expect(title.getByRole("link")).toHaveAttribute("href", game.site);
+  await expect(card.locator(".card-text")).not.toBeEmpty();
+  await expect(card.getByRole("img")).toHaveAttribute("alt", /\S/);
+  await expect(card.locator(".tags li")).toHaveText(game.platforms);
+  const actions = card.locator(".actions a");
+  await expect(actions).toHaveText(game.actions.map(([text]) => text));
+  for (const [j, [, href]] of game.actions.entries()) await expect(actions.nth(j)).toHaveAttribute("href", href);
+}
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -39,28 +68,42 @@ test("the hero names the studio and leads to the games and to itch.io", async ({
   await expect(hero.getByRole("link", { name: "Follow on itch.io" })).toHaveAttribute("href", ITCH);
 });
 
-test("the navigation leads to sections that exist", async ({ page }) => {
-  const links = page.getByRole("navigation", { name: "Site" }).getByRole("link");
-  await expect(links).toHaveText(["Games", "Follow"]);
-  for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")))) {
-    await expect(page.locator(/** @type {string} */ (href))).toHaveCount(1);
-  }
-});
+for (const { path, current } of [
+  { path: "/", current: [] },
+  { path: "/prototypes/", current: ["Prototypes"] },
+  { path: "/no/such/page", current: [] },
+]) {
+  test(`${path}: the navigation leads to pages and sections that exist, and marks the current page`, async ({ page }) => {
+    await page.goto(path);
+    const nav = page.getByRole("navigation", { name: "Site" });
+    const links = nav.getByRole("link");
+    await expect(links).toHaveText(["Games", "Prototypes", "Follow"]);
+    await expect(nav.locator('[aria-current="page"]')).toHaveText(current);
+    for (const href of await links.evaluateAll((as) => as.map((a) => /** @type {HTMLAnchorElement} */ (a).href))) {
+      const response = await page.goto(href);
+      // A link to an anchor of the page already open answers nothing: it only scrolls.
+      if (response) expect(response.status(), href).toBe(200);
+      const { hash } = new URL(href);
+      if (hash) await expect(page.locator(hash)).toHaveCount(1);
+    }
+  });
+}
 
 test("every released game has a complete card", async ({ page }) => {
   const cards = page.locator("#games article");
   await expect(cards).toHaveCount(GAMES.length);
   for (const [i, game] of GAMES.entries()) {
-    const card = cards.nth(i);
-    await expect(card).toHaveAccessibleName(game.name);
-    await expect(card.getByRole("heading", { level: 3 })).toHaveText(game.name);
-    await expect(card.getByRole("heading", { level: 3 }).getByRole("link")).toHaveAttribute("href", game.site);
-    await expect(card.locator(".card-text")).not.toBeEmpty();
-    await expect(card.getByRole("img")).toHaveAttribute("alt", /\S/);
-    await expect(card.locator(".tags li")).toHaveText(game.platforms);
-    const actions = card.locator(".actions a");
-    await expect(actions).toHaveText(game.actions.map(([text]) => text));
-    for (const [j, [, href]] of game.actions.entries()) await expect(actions.nth(j)).toHaveAttribute("href", href);
+    await expectCard(cards.nth(i), game, 3);
+  }
+});
+
+test("every prototype has a complete card, on its own page", async ({ page }) => {
+  await page.goto("/prototypes/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prototypes");
+  const cards = page.locator("main article");
+  await expect(cards).toHaveCount(PROTOTYPES.length);
+  for (const [i, game] of PROTOTYPES.entries()) {
+    await expectCard(cards.nth(i), game, 2);
   }
 });
 
@@ -76,6 +119,7 @@ test("games in the works are listed, without links", async ({ page }) => {
   }
   await expect(section.locator(".section-note")).toContainText("Roblox");
   await expect(section.locator(".section-note")).toContainText("CrazyGames");
+  await expect(section.getByRole("link", { name: "Try the prototypes" })).toHaveAttribute("href", "/prototypes/");
 });
 
 /**
@@ -105,7 +149,7 @@ test("followers find itch.io, GitHub and the email address", async ({ page }) =>
   await expect(follow.getByRole("link", { name: "lone.bee.dev@gmail.com" })).toHaveAttribute("href", "mailto:lone.bee.dev@gmail.com");
 });
 
-for (const path of ["/", "/404.html"]) {
+for (const path of ["/", "/prototypes/", "/404.html"]) {
   test(`${path}: links are safe and stay in the tab`, async ({ page }) => {
     await page.goto(path);
     const links = await page.locator("a").evaluateAll((as) =>
@@ -113,8 +157,8 @@ for (const path of ["/", "/404.html"]) {
     );
     expect(links.length).toBeGreaterThan(0);
     for (const { href, target } of links) {
-      expect(href, "https, an anchor, the home page (or one of its anchors) or an email").toMatch(
-        /^(https:\/\/|#[a-z][\w-]*$|\/(#[a-z][\w-]*)?$|mailto:)/,
+      expect(href, "https, an anchor, a page of the site (or one of its anchors) or an email").toMatch(
+        /^(https:\/\/|#[a-z][\w-]*$|\/([a-z][\w-]*\/)*(#[a-z][\w-]*)?$|mailto:)/,
       );
       expect(target).toBeNull();
       if (href.startsWith("#")) await expect(page.locator(href)).toHaveCount(1);

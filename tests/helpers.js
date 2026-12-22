@@ -8,6 +8,7 @@ export const ORIGIN = "https://lonebee.games";
 /** The pages of the site, and the status each must answer with. */
 export const PAGES = [
   { path: "/", status: 200 },
+  { path: "/prototypes/", status: 200 },
   { path: "/404.html", status: 200 },
   // GitHub Pages serves 404.html at any missing path, nested ones included.
   { path: "/no/such/page", status: 404 },
