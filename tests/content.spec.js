@@ -23,6 +23,12 @@ const GAMES = [
 /** The prototypes, as the cards of /prototypes/ must present them. */
 const PROTOTYPES = [
   {
+    name: "Draw my code Junior",
+    site: "https://drawmycodejunior.lonebee.games/",
+    platforms: ["Web"],
+    actions: [["Play in the browser", "https://drawmycodejunior.lonebee.games/"]],
+  },
+  {
     name: "Trilemma",
     site: "https://trilemma.lonebee.games/",
     platforms: ["Web"],
@@ -32,7 +38,7 @@ const PROTOTYPES = [
 
 /** The games in the works. */
 const NEXT = [
-  { name: "Draw my code Junior", platforms: ["Mobile"] },
+  { name: "Draw my code Junior", platforms: ["Web", "Mobile"] },
   { name: "Truth Table Game", platforms: ["Web", "Mobile"] },
 ];
 
@@ -117,8 +123,13 @@ test("games in the works are listed, without links", async ({ page }) => {
     await expect(card.locator(".tags li")).toHaveText(game.platforms);
     await expect(card.getByRole("link")).toHaveCount(0);
   }
-  await expect(section.locator(".section-note")).toContainText("Roblox");
-  await expect(section.locator(".section-note")).toContainText("CrazyGames");
+  const note = section.locator(".section-note");
+  await expect(note).toContainText("Roblox");
+  await expect(note).toContainText("CrazyGames");
+  // Their cards have no link, so the note names the ones to play now, by the button that leads there.
+  for (const { name } of NEXT.filter((game) => PROTOTYPES.some((prototype) => prototype.name === game.name))) {
+    await expect(note).toContainText(name);
+  }
   await expect(section.getByRole("link", { name: "Try the prototypes" })).toHaveAttribute("href", "/prototypes/");
 });
 

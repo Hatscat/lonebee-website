@@ -151,10 +151,14 @@ docs/PLAN.md     The plan.
 3. The game in `GAMES` (or `NEXT`) in `tests/content.spec.js`, then `npm run check`.
 
 A prototype (a game still in the making, with a demo to play): step 1 as for a released game (its
-link preview, in `site/img/games/`), then its card in `site/prototypes/index.html`, copied from an
-existing one (`<h2>` titles there), then the game in `PROTOTYPES` in `tests/content.spec.js`. Name
-it in that page's two descriptions if it helps. Once the game is released, its card moves to the
-home page.
+link preview, in `site/img/games/`; without one, a scene of the game under its title, controls
+hidden), then its card in `site/prototypes/index.html`, copied from an existing one (`<h2>` titles
+there), the newest first, then the game in `PROTOTYPES` in `tests/content.spec.js`. Name it in that
+page's two descriptions if it helps. If the home page announces it, its card there stays without a
+link: the note under the cards says that it can be played. Once the game is released, its card moves
+to the home page.
+
+No image gives away the answer to a level: check it against the game's own levels.
 
 A new page: the same head, header (navigation included) and footer as the others, its URL in
 `site/sitemap.xml`, and its path in `PAGES` (`tests/helpers.js`), in `INDEXED`
