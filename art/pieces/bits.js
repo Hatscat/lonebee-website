@@ -4,7 +4,7 @@
  * the works, the honeycomb cell beside section titles, and the twinkle that marks list items.
  * Every function returns a new Raster in palette colors only.
  */
-import { bitmapFont, drawText } from "../lib/font.js";
+import { bitmapFont, drawText, textWidth } from "../lib/font.js";
 import { Raster } from "../lib/raster.js";
 import { rng } from "../lib/rng.js";
 import { sprite } from "../lib/sprite.js";
@@ -109,12 +109,285 @@ export function combCell(fill, { drop = false } = {}) {
  * Teaser tiles
  * ------------------------------------------------------------------------------------------- */
 
+/** Both tiles are 40:21, like the images of the game cards. */
+const TILE = { width: 160, height: 84 };
+
+/** A 4×7 font for the line of code: only the characters it takes. */
+const MONO = bitmapFont({
+  spacing: 1,
+  glyphs: {
+    c: "....|....|.###|#...|#...|#...|.###",
+    l: ".#..|.#..|.#..|.#..|.#..|.#..|..##",
+    o: "....|....|.##.|#..#|#..#|#..#|.##.",
+    r: "....|....|#.##|##..|#...|#...|#...",
+    x: "....|....|#..#|#..#|.##.|#..#|#..#",
+    3: "###.|...#|...#|.##.|...#|...#|###.",
+    "=": "....|....|....|####|....|####|....",
+    "+": ".....|.....|..#..|..#..|#####|..#..|..#..",
+  },
+});
+
+/** The game's cat, sitting: the ginger one, which a new player starts with. */
+const CAT = `
+  ...kk.......kk......
+  ..kffk.....kffk.....
+  ..kpffk...kffpk.....
+  ..kppffkkkffppk.....
+  ..kfffdfdfdfffk.....
+  .kffffdfdfdffffk....
+  .kfffffffffffffk....
+  .kffgefffffgeffk....
+  .kffeefffffeeffk....
+  .kffeefwpwfeeffk....
+  ..kffffwwwffffk.....
+  ...kkkfwwwfkkk......
+  ...kffwwwwwffk..kk..
+  ..kfffwwwwwfffk.kfk.
+  ..kffffwwwffffk.kfk.
+  ..kfffffffffffkkffk.
+  ..kfkffffffffkffffk.
+  ..kfkwwkkkwwkkfffk..
+  ..kkkkkk.kkkkkkkk...
+`;
+
+/** The magpie that steals the cat's ball of yarn. */
+const MAGPIE = `
+  ...kkkk..................
+  ..kbbbbk.................
+  .kbwbbbbk................
+  okbbbbbbbk...............
+  oo.kbbbbbbkkk............
+  ...kkbbbwwwwbkk..........
+  ...kwwbwwwwbbssk.........
+  ...kwwwwwwbbssssk........
+  ...kwwwwwbbsstssskk......
+  ....kwwwwkbbsssttttkkk...
+  .....kkwwwkkkbbsssttttkk.
+  .......kkkkk.kkkkbbssttsk
+  ........o.o......kkkkbbbk
+  ........o.o..........kkk.
+`;
+
+const YARN = `
+  ..ddddd..
+  .drlrrrd.
+  drlrrlrrd
+  dlrrlrrld
+  drrlrrlrd
+  drlrrlrrd
+  dlrrlrrrd
+  .drlrrrd.
+  ..ddddd..
+`;
+
+/** The game's sign for "draw this": it points at the box of a missing drawing. */
+const ARROW = `
+  .kkkkkkk.
+  .kyyyyyk.
+  .kywwyyk.
+  kkywyyykk
+  kyyyyyyyk
+  .kyyyyyk.
+  ..kyyyk..
+  ...kyk...
+  ....k....
+`;
+
 /**
- * Both tiles share one layout, side by side on the page: the program on the left (code, a gate),
- * its output on the right (the 8×8 grid, the truth table) in a grid of bark lines, a propolis band
- * on what runs now, and gold once, on the answer.
+ * The line of code: names in beeswax, operators in wax, and x in peach, as the game colors it.
+ *
+ * It is one of the examples in the game's hints, and no level's code: this tile must never give an
+ * answer away. The bridge does what it says. Cell x takes paint x + 3, and the game's paints 3 to 7
+ * are orange, yellow, green, blue and purple.
  */
-const TILE = { width: 160, height: 84, right: 147, top: 9 };
+const JUNIOR_CODE = [
+  ["color", "beeswax"],
+  ["=", "wax"],
+  ["x", "peach"],
+  ["+", "wax"],
+  ["3", "beeswax"],
+];
+
+/**
+ * The bridge, over the gorge: a row of square cells between one-pixel lines, the first ones already
+ * painted, each [paint, its shade].
+ */
+const BRIDGE = {
+  left: 45,
+  right: 110,
+  cell: 12,
+  cells: 5,
+  painted: [
+    ["marmalade", "amber"],
+    ["gold", "honey"],
+    ["sunlit-grass", "grass"],
+  ],
+};
+
+/** Where the ball of yarn lies: the magpie holds it, and the thread ends there. */
+const BALL = 117;
+
+/** The first row of the ground: the cat, the magpie and the top of the bridge are level with it. */
+const GROUND = 57;
+
+/** Behind the scene, top to bottom: [color, rows]. The sky down to the ground, then the gorge. */
+const JUNIOR_SKY = /** @type {[string, number][]} */ ([
+  ["night", 13],
+  ["dusk", 13],
+  ["slate", 8],
+  ["deep-teal", 7],
+  ["sky", 7],
+  ["mist", 9],
+]);
+const JUNIOR_GORGE = /** @type {[string, number][]} */ ([
+  ["slate", 11],
+  ["dusk", 10],
+  ["deep-teal", 6],
+]);
+
+/** Stars in the dark half of the sky, away from the code: [x, y, color]. */
+const JUNIOR_STARS = /** @type {[number, number, string][]} */ ([
+  [9, 7, "wax"],
+  [31, 5, "beeswax"],
+  [22, 14, "mist"],
+  [16, 22, "deep-teal"],
+  [128, 6, "wax"],
+  [151, 8, "mist"],
+  [140, 15, "beeswax"],
+  [133, 23, "deep-teal"],
+]);
+
+/**
+ * Flat layers from a row down, over the full width, their edges hatched as in the site's other
+ * skies: dashes of each color reach one row into the other.
+ * @param {Raster} out
+ * @param {ReturnType<typeof rng>} random
+ * @param {number} top
+ * @param {[string, number][]} layers
+ */
+function paintLayers(out, random, top, layers) {
+  let y = top;
+  layers.forEach(([name, rows], k) => {
+    out.rect(0, y, out.width, rows, C[name]);
+    if (k > 0) {
+      const above = C[layers[k - 1][0]];
+      dashes(random, out.width, [2, 5], [3, 7]).forEach((on, x) => on && out.set(x, y - 1, C[name]));
+      dashes(random, out.width, [2, 4], [4, 9]).forEach((on, x) => on && out.set(x, y, above));
+    }
+    y += rows;
+  });
+}
+
+/**
+ * The two banks of the gorge, in grass over earth, and what lies on them: tufts, and the red thread,
+ * from the cat's side to the ball of yarn. Between them, it hangs across the gorge.
+ * @param {Raster} out
+ * @param {ReturnType<typeof rng>} random
+ */
+function paintBanks(out, random) {
+  const { left, right } = BRIDGE;
+  const middle = (left + right) / 2;
+  const thread = (/** @type {number} */ x) => Math.round(GROUND + 19 * (1 - ((x - middle) / (middle - left)) ** 2));
+  for (let x = left; x < right; x++) out.line(x, thread(x), x + 1, thread(x + 1), C.clover);
+
+  for (const [from, to] of [[0, left], [right + 1, out.width]]) {
+    out.rect(from, GROUND, to - from, 2, C["sunlit-grass"]).rect(from, GROUND + 2, to - from, 2, C.grass);
+    for (let y = GROUND + 4; y < out.height; y++) {
+      // The cliff leans back under the grass, in uneven steps.
+      const lean = Math.floor((y - GROUND) / 5) + random.int(0, 1);
+      if (from === 0) out.rect(from, y, to - lean, 1, C.bark).set(to - lean - 1, y, C.umber);
+      else out.rect(from + lean, y, to - from - lean, 1, C.bark).set(from + lean, y, C.umber);
+    }
+    dashes(random, to - from, [1, 3], [1, 3]).forEach((on, i) => on && out.set(from + i, GROUND + 4, C.grass));
+    for (let k = 0; k < 14; k++) {
+      out.rect(random.int(from + 7, to - 12), random.int(GROUND + 7, out.height - 2), random.int(2, 5), 1, C[random.chance(0.5) ? "umber" : "propolis"]);
+    }
+  }
+  // A tuft is a blade every other column, the middle one in the light: [x, ...heights].
+  for (const [x, ...blades] of [[4, 2, 4, 3], [40, 2, 3], [112, 2, 3], [150, 3, 5, 2]]) {
+    blades.forEach((height, i) => out.rect(x + i * 2, GROUND - height, 1, height, C[i === 1 ? "sunlit-grass" : "grass"]));
+  }
+  for (const [from, to] of [[0, left], [right + 1, BALL + 2]]) {
+    // It lies loose: here on the ground, there a pixel over it.
+    for (let x = from, up = false; x < to; up = !up) {
+      const run = Math.min(random.int(5, 12), to - x);
+      out.rect(x, GROUND - (up ? 1 : 0), run, 1, C.clover);
+      x += run;
+    }
+  }
+}
+
+/**
+ * The bridge, and the arrow over the next cell to paint.
+ * @param {Raster} out
+ */
+function paintBridge(out) {
+  const { left, cell, cells, painted } = BRIDGE;
+  const size = cell + 2;
+  const at = (/** @type {number} */ i) => left + i * (cell + 1);
+  for (let i = 0; i < cells; i++) {
+    const x = at(i);
+    if (i < painted.length) {
+      const [paint, shade] = painted[i];
+      out.rect(x, GROUND, size, size, C["comb-black"]);
+      out.rect(x + 1, GROUND + 1, cell, cell, C[paint]).rect(x + 1, GROUND + cell - 1, cell, 2, C[shade]);
+      continue;
+    }
+    // Not painted yet: an outline only, light and dark in turn, to stand out on any ground.
+    for (let k = 0; k < size; k++) {
+      const color = C[(k >> 1) % 2 ? "comb-black" : "sunlight"];
+      out.set(x + k, GROUND, color).set(x + k, GROUND + size - 1, color).set(x + size - 1, GROUND + k, color);
+    }
+  }
+  out.draw(sprite(ARROW, { k: C["comb-black"], y: C.gold, w: C.sunlight }), at(painted.length) + 3, GROUND - 15);
+}
+
+/**
+ * The line of code in its frame, centered over the bridge.
+ * @param {Raster} out
+ */
+function paintCode(out) {
+  const space = 5;
+  const width = JUNIOR_CODE.reduce((sum, [text]) => sum + textWidth(MONO, text) + space, -space);
+  const box = { x: Math.floor((BRIDGE.left + BRIDGE.right - width) / 2) - 7, y: 6, width: width + 14, height: MONO.height + 10 };
+  notched(out, box.x, box.y, box.width, box.height, C.umber);
+  out.rect(box.x + 1, box.y + 1, box.width - 2, box.height - 2, C["comb-black"]);
+  let x = box.x + 7;
+  for (const [text, color] of JUNIOR_CODE) {
+    drawText(out, MONO, text, x, box.y + 5, C[color]);
+    x += textWidth(MONO, text) + space;
+  }
+}
+
+/**
+ * Draw my code Junior: the game in one picture. A line of code paints, cell by cell, the bridge that
+ * takes the cat to its ball of yarn, which the magpie stole; the red thread shows the way. The
+ * characters, the arrow and the dashed box are the game's own drawings, in this palette.
+ */
+export function nextJunior() {
+  const out = new Raster(TILE.width, TILE.height);
+  const random = rng(7);
+  paintLayers(out, random, 0, JUNIOR_SKY);
+  for (const [x, y, color] of JUNIOR_STARS) out.set(x, y, C[color]);
+  // Far hills, low: the cat and the magpie stand against the light.
+  for (let x = 0; x < out.width; x++) {
+    const crest = Math.round(54 - 2.5 * Math.sin(x / 19 + 1.2) - 1.5 * Math.sin(x / 8));
+    out.rect(x, crest, 1, GROUND - crest, C["deep-teal"]);
+  }
+  paintLayers(out, random, GROUND, JUNIOR_GORGE);
+  // Glints on the water.
+  for (const [x, y, length] of [[51, 81, 5], [66, 79, 3], [84, 82, 6], [97, 80, 4]]) out.rect(x, y, length, 1, C.sky);
+  paintBanks(out, random);
+  paintBridge(out);
+  const cat = sprite(CAT, { k: C["burnt-comb"], f: C.honey, d: C.marmalade, w: C.sunlight, p: C.coral, e: C.propolis, g: C.sunlight });
+  out.draw(cat, 14, GROUND + 1 - cat.height);
+  const magpie = sprite(MAGPIE, { k: C["comb-black"], b: C.dusk, s: C["deep-teal"], t: C.sky, w: C.sunlight, o: C.umber });
+  out.draw(magpie, BALL + 8, GROUND + 1 - magpie.height);
+  const yarn = sprite(YARN, { r: C.clover, l: C.coral, d: C.heather });
+  out.draw(yarn, BALL, GROUND - yarn.height);
+  paintCode(out);
+  return out;
+}
 
 /** A 3×5 font for the truth table. */
 const TINY = bitmapFont({
@@ -127,81 +400,6 @@ const TINY = bitmapFont({
     Y: "#.#|#.#|.#.|.#.|.#.",
   },
 });
-
-/**
- * Lines of code as dashes, two pixels tall, one line every 8 rows, tokens 2 pixels apart, indents
- * of 8: [indent, [length, color name][]]. Keywords in peach, names in beeswax, the rest in wax, and
- * each paint call in the color it paints. The loop closes with an "end", a keyword.
- * @type {[number, [number, string][]][]}
- */
-const JUNIOR_CODE = [
-  [0, [[8, "peach"], [8, "beeswax"], [26, "wax"], [2, "wax"]]],
-  [1, [[4, "peach"], [10, "beeswax"], [14, "wax"]]],
-  [2, [[10, "beeswax"], [10, "coral"], [4, "wax"]]],
-  [1, [[14, "peach"], [10, "wax"], [2, "mist"], [2, "wax"]]],
-  [2, [[10, "beeswax"], [10, "sunlit-grass"], [4, "wax"]]],
-  [1, [[8, "peach"]]],
-  [2, [[10, "beeswax"], [6, "sky"], [4, "wax"]]],
-  [0, [[6, "peach"]]],
-];
-
-/** The line that runs now: it paints the leaves, and a leaf is the next cell of the grid. */
-const JUNIOR_NOW = 4;
-
-/**
- * Where the code starts, and its line pitch and indent, in pixels: its first line starts 3 rows
- * under the top of the grid beside it, and its last ends 4 rows above the grid's bottom.
- */
-const CODE = { x: 14, y: 12, pitch: 8, indent: 8 };
-
-/** The young coder's picture, cell by cell. */
-const JUNIOR_PICTURE = `
-  ssssssss
-  ssqpqsss
-  sspcpsss
-  ssqpqsss
-  ssstllss
-  slltssss
-  ssstssss
-  gggggggg
-`;
-
-/** Cells painted so far, in reading order: the next one is the left leaf's, at (1, 5). */
-const JUNIOR_PAINTED = 5 * 8 + 1;
-
-/** Draw my code Junior: a few lines of code, and the 8×8 grid they paint, still being painted. */
-export function nextJunior() {
-  const out = new Raster(TILE.width, TILE.height, C["comb-black"]);
-  const widest = Math.max(...JUNIOR_CODE.map(([indent, tokens]) => indent * CODE.indent + tokens.reduce((w, [n]) => w + n + 2, -2)));
-  out.rect(CODE.x - 2, CODE.y + JUNIOR_NOW * CODE.pitch - 2, widest + 4, 6, C.propolis);
-  JUNIOR_CODE.forEach(([indent, tokens], line) => {
-    let x = CODE.x + indent * CODE.indent;
-    for (const [length, color] of tokens) {
-      out.rect(x, CODE.y + line * CODE.pitch, length, 2, C[color]);
-      x += length + 2;
-    }
-  });
-  const picture = sprite(JUNIOR_PICTURE, {
-    s: C.sky,
-    p: C.coral,
-    q: C.clover,
-    c: C.gold,
-    t: C.grass,
-    l: C["sunlit-grass"],
-    g: C.moss,
-  });
-  const cell = 7;
-  const size = 8 * (cell + 1) + 1;
-  const x0 = TILE.right - size + 1;
-  out.rect(x0, TILE.top, size, size, C.bark);
-  for (let j = 0; j < 8; j++) {
-    for (let i = 0; i < 8; i++) {
-      const color = j * 8 + i < JUNIOR_PAINTED ? picture.get(i, j) : C["comb-black"];
-      out.rect(x0 + 1 + i * (cell + 1), TILE.top + 1 + j * (cell + 1), cell, cell, color);
-    }
-  }
-  return out;
-}
 
 /**
  * The AND gate's outline: a flat back and a half circle drawn as a pixel artist would, its quarter
@@ -248,13 +446,16 @@ function andGate() {
 /** Columns between a wire's end and its label, the same for the inputs and the output. */
 const LABEL_GAP = 3;
 
+/** Where the truth table stands: its right edge and its top. The gate is level with its middle. */
+const TABLE = { right: 147, top: 9 };
+
 /** Truth Table Game: an AND gate, lit for the row where both inputs are 1, and its truth table. */
 export function nextTruthTable() {
   const out = new Raster(TILE.width, TILE.height, C["comb-black"]);
   // The gate, its inputs both on, its output on.
   const gate = andGate();
   const gx = 34;
-  const gy = TILE.top + 33 - Math.floor(gate.height / 2);
+  const gy = TABLE.top + 33 - Math.floor(gate.height / 2);
   const mid = gy + Math.floor(gate.height / 2);
   const wire = { in: 14, out: 12 };
   out.draw(gate, gx, gy);
@@ -265,16 +466,16 @@ export function nextTruthTable() {
   drawText(out, TINY, "A", inLabel, mid - 9, C.wax);
   drawText(out, TINY, "B", inLabel, mid + 5, C.wax);
   drawText(out, TINY, "Y", gx + gate.width + wire.out + LABEL_GAP, mid - 2, C.wax);
-  // The table, in the grid of the Junior tile: zeros faint, ones lit like the wires, and the one
-  // true output in gold.
+  // The table, in a grid of bark lines: zeros faint, ones lit like the wires, and gold once, on the
+  // one true output.
   const colW = 15;
   const rowH = 12;
   const width = 3 * (colW + 1) + 1;
-  const tx = TILE.right - width + 1;
+  const tx = TABLE.right - width + 1;
   const height = 11 + 4 * rowH + 6;
-  out.rect(tx, TILE.top, width, height, C.bark);
+  out.rect(tx, TABLE.top, width, height, C.bark);
   /** @param {number} r */
-  const rowTop = (r) => (r === 0 ? TILE.top + 1 : TILE.top + 1 + 11 + 1 + (r - 1) * (rowH + 1));
+  const rowTop = (r) => (r === 0 ? TABLE.top + 1 : TABLE.top + 1 + 11 + 1 + (r - 1) * (rowH + 1));
   const rows = [
     [0, 0, 0],
     [0, 1, 0],

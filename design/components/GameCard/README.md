@@ -36,10 +36,11 @@ Cards sit in `<ul class="cards">`: one column, two from 900px wide.
 ## Content
 
 - **Image (released games and prototypes)**: the game's own art, never a studio redraw: its link preview
-  (1200×630) or its store graphic cropped to 40:21, as WebP. Its alt text describes what the image
-  shows, without repeating the game's name, which the title gives next.
+  (1200×630), its store graphic cropped to 40:21, or a scene of the game under its title, controls
+  hidden, as WebP (lossless for pixel art). Its alt text describes what the image shows, without
+  repeating the game's name, which the title gives next.
 - **Image (in the works)**: a 160×84 pixel art tile drawn by the studio, decorative (`alt=""`);
-  `.card-next` sets `pixelated`.
+  `.card-next` sets `pixelated`. Once the game has characters, the tile shows them, in this palette.
 - **Title**: the game's exact name in `display-l` (`display-m` under 480px), a link to its own site.
 - **Pitch**: one sentence in `text-muted`, the game's own tagline when it has one.
 - **Tags**: platforms (see Tag).
